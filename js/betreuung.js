@@ -42,6 +42,24 @@
     window.addEventListener('hashchange', showPortal);
     showPortal();
 
+    // Beim Wechsel zwischen den Unterseiten den persönlichen Link (Hash) behalten.
+    function keepOffer() {
+        var hash = window.location.hash;
+        var ok = hash.slice(1).split(',').every(function (part) { return ID_PATTERN.test(part); });
+        Array.prototype.forEach.call(document.querySelectorAll('a[data-keep]'), function (a) {
+            a.setAttribute('href', a.getAttribute('href').split('#')[0] + (ok ? hash : ''));
+        });
+    }
+    window.addEventListener('hashchange', keepOffer);
+    keepOffer();
+
+    // Springen ohne Anker in der Adresse, denn der Hash ist der Angebots-Link.
+    Array.prototype.forEach.call(document.querySelectorAll('[data-scroll]'), function (el) {
+        el.addEventListener('click', function () {
+            document.getElementById(el.getAttribute('data-scroll')).scrollIntoView();
+        });
+    });
+
     var year = document.querySelector('[data-year]');
     if (year) year.textContent = new Date().getFullYear();
 

@@ -15,3 +15,18 @@
 .interval span { display: block; padding: 0.55rem 1.3rem; border: 2px solid var(--line); border-radius: 999px; font-weight: 700; color: var(--ink-soft); background: #fff; }
 .interval input:checked + span { border-color: var(--blue); color: var(--blue); background: var(--blue-050); }
 .interval input:focus-visible + span { outline: 3px solid var(--blue); outline-offset: 2px; }
+.subnav { border-bottom: 1px solid var(--line); background: #fff; }
+.subnav .container { display: flex; flex-wrap: wrap; gap: 0.25rem; padding-top: 0.4rem; padding-bottom: 0.4rem; }
+.subnav a { flex: none; padding: 0.45rem 0.8rem; border-radius: 8px; font-weight: 600; font-size: 0.95rem; color: var(--ink-soft); text-decoration: none; }
+.subnav a[aria-current="page"] { background: var(--blue-050); color: var(--blue-dark); }
+.checkout--wide { max-width: 760px; }
+.hero__chips--center { justify-content: center; margin-top: 1.75rem; }
+.package { display: flex; flex-direction: column; }
+.package h3 { font-size: 1.5rem; margin-bottom: 0.2rem; }
+.package__sub { color: var(--muted); margin-bottom: 1.25rem; }
+.package--highlight { border: 2px solid var(--blue); box-shadow: 0 0 0 4px var(--blue-100), var(--shadow-md); }
+.package .is-off svg, .package .is-off strong { color: var(--muted); }
+.footnote { text-align: center; font-size: 0.9rem; color: var(--muted); margin: 1.5rem 0 0; }
+.card .badge-soft { margin: 0.75rem 0 0; }
+.badge-soft--wip { color: #7a5b00; background: #fff4d6; border-color: #f0d68a; font-size: 0.85rem; }
+#pakete, #abschliessen { scroll-margin-top: var(--header-h); }
