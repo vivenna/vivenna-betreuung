@@ -90,19 +90,41 @@
              items: [], note: '', faq: [] }
     };
 
-    // Der Teil nach "#" ist der Kundencode: Angebotsart und Zahlungslinks, als Base64 verpackt.
-    // "jahresId,monatsId" ergibt eine Auswahl mit jährlich als Standard.
-    function readOffer() {
-        var raw = window.location.hash.slice(1);
-        var type = 'i';
-        var list = raw;
-        try {
-            var match = window.atob(raw.replace(/-/g, '+').replace(/_/g, '/')).match(/^([wbspdei]):(.+)$/);
-            if (match) { type = match[1]; list = match[2]; }
-        } catch (e) { /* kein Code, sondern eine einfache ID */ }
-        var ids = list.split(',');
-        var valid = ids.length <= 2 && ids.every(function (id) { return ID_PATTERN.test(id); });
-        return valid ? { type: type, ids: ids } : null;
+    // Der Teil nach "#" ist der Kundencode. Die Zahlungslinks dazu liegen nur verschlüsselt
+    // unter /a/. Ohne den Code lassen sie sich weder finden noch lesen. Weitergeleitet wird
+    // ausschließlich zu Angeboten, die vivenna selbst veröffentlicht hat.
+    var CODE_PATTERN = /^[2-9A-HJKMNP-Z]{10}$/;
+    var SALT = 'vivenna-betreuung-v1';
+    var ROUNDS = 200000;
+
+    function loadOffer() {
+        var code = window.location.hash.slice(1).toUpperCase();
+        if (!CODE_PATTERN.test(code) || !window.crypto || !window.crypto.subtle) return Promise.resolve(null);
+        var bytes = new TextEncoder();
+        var subtle = window.crypto.subtle;
+        return subtle.importKey('raw', bytes.encode(code), 'PBKDF2', false, ['deriveBits'])
+            .then(function (base) {
+                return subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: bytes.encode(SALT), iterations: ROUNDS }, base, 384);
+            })
+            .then(function (bits) {
+                var all = new Uint8Array(bits);
+                var name = Array.prototype.map.call(all.slice(32, 48), function (b) { return (b < 16 ? '0' : '') + b.toString(16); }).join('');
+                return window.fetch('/a/' + name + '.txt', { cache: 'no-cache' })
+                    .then(function (response) { return response.ok ? response.text() : null; })
+                    .then(function (text) {
+                        if (!text) return null;
+                        var data = Uint8Array.from(window.atob(text.trim()), function (c) { return c.charCodeAt(0); });
+                        return subtle.importKey('raw', all.slice(0, 32), 'AES-GCM', false, ['decrypt'])
+                            .then(function (key) { return subtle.decrypt({ name: 'AES-GCM', iv: data.slice(0, 12) }, key, data.slice(12)); })
+                            .then(function (plain) { return JSON.parse(new TextDecoder().decode(plain)); });
+                    });
+            })
+            .then(function (offer) {
+                var valid = offer && ANGEBOTE.hasOwnProperty(offer.t) && offer.l.length >= 1 && offer.l.length <= 2 &&
+                    offer.l.every(function (id) { return ID_PATTERN.test(id); });
+                return valid ? { type: offer.t, ids: offer.l } : null;
+            })
+            .catch(function () { return null; });
     }
 
     function byId(id) { return document.getElementById(id); }
@@ -171,8 +193,9 @@
         return offer.ids[offer.ids.length === 2 && monthly ? 1 : 0];
     }
 
-    function update() {
-        var offer = readOffer();
+    var current = Promise.resolve(null);
+
+    function show(offer) {
         var test = !!offer && offer.ids[0].indexOf('test_') === 0;
 
         var portalUrl = test ? TEST_PORTAL_URL : LIVE_PORTAL_URL;
@@ -189,12 +212,26 @@
         byId('test-banner').hidden = !test;
     }
 
+    function update() {
+        // Solange ein Code geladen wird, keine allgemeine Leistungsliste zeigen.
+        if (window.location.hash && byId('included')) {
+            byId('included').hidden = true;
+            byId('questions').hidden = true;
+        }
+        var pending = loadOffer();
+        current = pending;
+        pending.then(function (offer) {
+            if (current === pending) show(offer);
+        });
+    }
+
     var button = byId('checkout');
     if (button) {
         button.addEventListener('click', function () {
-            var offer = readOffer();
-            if (offer) window.location.assign('https://buy.stripe.com/' + selectedId(offer));
-            else byId('hint-missing').hidden = false;
+            current.then(function (offer) {
+                if (offer) window.location.assign('https://buy.stripe.com/' + selectedId(offer));
+                else byId('hint-missing').hidden = false;
+            });
         });
     }
 
