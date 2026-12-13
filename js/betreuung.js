@@ -3,7 +3,7 @@
 
     // Link zum Stripe-Kundenportal. Testmodus und Live haben unterschiedliche Adressen.
     var TEST_PORTAL_URL = 'https://billing.stripe.com/p/login/test_3cI8wPaYWfm926Z7PLgA800';
-    var LIVE_PORTAL_URL = 'https://billing.stripe.com/p/login/3cI8wPaYWfm926Z7PLgA800';
+    var LIVE_PORTAL_URL = '/verwalten'; // leitet in verwalten.html zum Stripe-Portal weiter
 
     // Nur Stripe-Zahlungslink-IDs zulassen, niemals den Code ungeprüft weiterleiten.
     var ID_PATTERN = /^(test_)?[A-Za-z0-9]{6,80}$/;
