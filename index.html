@@ -9,47 +9,46 @@
     <link rel="icon" type="image/png" href="/favicon/favicon-96x96.png" sizes="96x96">
     <link rel="apple-touch-icon" href="/favicon/apple-touch-icon.png">
     <link rel="stylesheet" href="/css/site.css">
-    <link rel="stylesheet" href="/css/betreuung.css?v=4">
+    <link rel="stylesheet" href="/css/betreuung.css?v=6">
 </head>
 <body class="page">
     <div class="test-banner" id="test-banner" hidden>Testmodus: Hier wird kein echtes Geld abgebucht.</div>
     <header class="site-header">
         <div class="container site-header__inner">
-            <a href="/" class="brand" aria-label="vivenna Betreuung Startseite">
+            <span class="brand">
                 <img src="/assets/logo.webp" width="1080" height="1080" alt="vivenna Logo">
                 <span>vivenna</span>
-            </a>
-            <a class="header-link" href="https://vivenna-it.de/">vivenna-it.de</a>
+            </span>
         </div>
     </header>
-    <nav class="subnav" aria-label="Leistungen"><div class="container"><a href="/" data-keep aria-current=page>Übersicht</a><a href="/wartung.html" data-keep>Wartung</a><a href="/datenbank.html" data-keep>Datenbank</a><a href="/seo.html" data-keep>SEO</a></div></nav>
     <main id="main">
         <section class="hero">
-            <div class="container checkout">
-                <span class="eyebrow">Betreuung im Abo</span>
-                <h1>Wir kümmern uns. <span class="accent">Sie arbeiten weiter.</span></h1>
-                <p class="hero__lead hero__lead--center">Schließen Sie hier die Leistung ab, die wir in Ihrem persönlichen Angebot vereinbart haben.</p>
+            <div class="container checkout checkout--wide">
+                <span class="eyebrow" id="offer-eyebrow">Betreuung im Abo</span>
+                <h1 id="offer-title">Wir kümmern uns. <span class="accent">Sie arbeiten weiter.</span></h1>
+                <p class="hero__lead hero__lead--center" id="offer-lead">Schließen Sie hier die Leistung ab, die wir in Ihrem persönlichen Angebot vereinbart haben.</p>
                 <fieldset class="interval" id="interval" hidden>
                     <legend>Abrechnung</legend>
                     <label><input type="radio" name="interval" value="0" checked><span>Jährlich</span></label>
                     <label><input type="radio" name="interval" value="1"><span>Monatlich</span></label>
                 </fieldset>
-                <a id="checkout" class="btn btn--primary btn--lg" role="link" aria-disabled="true">Abo jetzt abschließen</a>
+                <button type="button" id="checkout" class="btn btn--primary btn--lg">Abo jetzt abschließen</button>
                 <p class="checkout__hint" id="hint-ok" hidden>Weiter zur sicheren Bezahlung bei Stripe. Preis und Laufzeit sehen Sie dort vor dem Abschluss.</p>
-                <p class="checkout__hint" id="hint-missing">Bitte öffnen Sie diese Seite über den Link aus Ihrem Angebot.</p>
-                <p class="checkout__hint">Nur für Unternehmen im Sinne von § 14 BGB. Es gelten unsere <a href="/agb.html">AGB</a>.</p>
+                <p class="checkout__hint checkout__hint--warn" id="hint-missing" role="alert" hidden>Bitte öffnen Sie diese Seite über den Link aus Ihrem Angebot.</p>
                 <p class="checkout__hint" data-portal hidden>Schon Kunde? <a href="#">Abo verwalten oder kündigen</a></p>
             </div>
         </section>
-        <section class="section section--soft">
+        <section class="section section--soft" id="included" hidden>
+            <div class="container container--wide-list">
+                <div class="section-head section-head--center"><h2 id="included-title">Das ist enthalten</h2></div>
+                <div class="card"><ul class="checklist included" id="included-list"></ul></div>
+                <p class="footnote" id="included-note"></p>
+            </div>
+        </section>
+        <section class="section" id="questions" hidden>
             <div class="container">
-                <div class="section-head section-head--center"><h2>Unsere Leistungen</h2></div>
-                <div class="grid grid--4">
-                    <div class="card"><h3>Wartung</h3><p>Updates, Sicherungen und kleine Anpassungen, damit Ihre Website zuverlässig und sicher läuft.</p><p><a href="/wartung.html" data-keep>Mehr erfahren</a></p></div>
-                    <div class="card"><span class=badge-soft>Auf Anfrage</span><h3>SEO</h3><p>Laufende Verbesserung Ihrer Auffindbarkeit bei Google, mit verständlichen Berichten.</p><p><a href="/seo.html" data-keep>Mehr erfahren</a></p></div>
-                    <div class="card"><span class=badge-soft>Auf Anfrage</span><h3>Marketing</h3><p>Betreuung Ihrer Anzeigen und Inhalte, abgestimmt auf Ihre Praxis oder Ihr Unternehmen.</p></div>
-                    <div class="card"><span class=badge-soft>Auf Anfrage</span><h3>Datenbankbetreuung</h3><p>Pflege, Sicherung und Überwachung Ihrer Datenbank.</p><p><a href="/datenbank.html" data-keep>Mehr erfahren</a></p></div>
-                </div>
+                <div class="section-head section-head--center"><h2>Gut zu wissen</h2></div>
+                <div class="faq" id="faq-list"></div>
             </div>
         </section>
     </main>
@@ -61,6 +60,6 @@
             </div>
         </div>
     </footer>
-    <script src="/js/betreuung.js?v=4" defer></script>
+    <script src="/js/betreuung.js?v=6" defer></script>
 </body>
 </html>

@@ -5,66 +5,206 @@
     var TEST_PORTAL_URL = 'https://billing.stripe.com/p/login/test_3cI8wPaYWfm926Z7PLgA800';
     var LIVE_PORTAL_URL = ''; // erst eintragen, wenn das Portal im Live-Konto aktiv ist
 
-    // Nur Stripe-Zahlungslink-IDs zulassen, niemals den Hash ungeprüft weiterleiten.
+    // Nur Stripe-Zahlungslink-IDs zulassen, niemals den Code ungeprüft weiterleiten.
     var ID_PATTERN = /^(test_)?[A-Za-z0-9]{6,80}$/;
 
-    function update() {
-        var button = document.getElementById('checkout');
-        if (!button) return;
-        // "#id" = ein Angebot, "#jahresId,monatsId" = Auswahl mit jährlich als Standard.
-        var ids = window.location.hash.slice(1).split(',');
-        var valid = ids.length <= 2 && ids.every(function (part) { return ID_PATTERN.test(part); });
-        var choice = document.getElementById('interval');
-        choice.hidden = !(valid && ids.length === 2);
-        var selected = choice.querySelector('input:checked');
-        var id = valid && ids.length === 2 ? ids[Number(selected.value)] : ids[0];
+    // Inhalte je Angebotsart. Angezeigt wird immer nur die Art aus dem Link.
+    var IMMER = [
+        ['Backups und Verfügbarkeit', 'Sicherungen inklusive, Zielverfügbarkeit 99,5 %.'],
+        ['Hilfe bei Ausfällen und Domain', 'Auch wenn die Website ausfällt oder die Domain abgelaufen ist.'],
+        ['Kontaktformular-Test', 'Einmal im Monat prüfen wir, ob Anfragen ankommen.'],
+        ['Vertretung geregelt', 'Ihre Website ist dokumentiert, bei einem Ausfall übernimmt eine benannte Vertretung.']
+    ];
+    var ZEITEN = 'Zeiten gelten Montag bis Freitag, 9 bis 17 Uhr, ausgenommen Feiertage. Alle Zeitangaben sind Ziele.';
+    var FRAGEN_WARTUNG = [
+        ['Was zählt als kleine Änderung?', 'Anpassungen an Texten, Öffnungszeiten, Fotos und Links. Für neue Seiten oder Funktionen erhalten Sie ein eigenes Angebot.'],
+        ['Sind Verfügbarkeit und Zeiten garantiert?', 'Nein, es sind Ziele. Ausfälle beim Hosting-Anbieter (GitHub), Domain-Registrar oder Mailanbieter sind ausgenommen. Geschuldet ist unsere Tätigkeit, nicht ein bestimmter Erfolg.'],
+        ['Was brauchen wir von Ihnen?', 'Inhalte und Zugänge rechtzeitig. Für die inhaltliche Richtigkeit Ihrer Texte bleiben Sie verantwortlich.'],
+        ['Wie ist der Datenschutz geregelt?', 'Weil über Ihr Kontaktformular Patientenanfragen eingehen können, schließen wir einen Vertrag zur Auftragsverarbeitung nach Art. 28 DSGVO.'],
+        ['Wem gehört die Domain?', 'Ihnen. Inhaberin der Domain bleibt Ihre Praxis.']
+    ];
 
-        if (valid) {
-            button.setAttribute('href', 'https://buy.stripe.com/' + id);
-            button.removeAttribute('aria-disabled');
-        } else {
-            button.removeAttribute('href');
-            button.setAttribute('aria-disabled', 'true');
+    function wartung(name, lead, punkte) {
+        return { eyebrow: 'Ihr Angebot', title: 'Wartung', accent: name, lead: lead,
+                 items: punkte.concat(IMMER), note: ZEITEN, faq: FRAGEN_WARTUNG };
+    }
+
+    var KURZ = [
+        ['Verfügbarkeit', 'Überwachung und Backups, Zielverfügbarkeit 99,5 %.'],
+        ['Hilfe bei technischen Ausfällen', 'Wir melden uns, möglichst bevor Sie den Fehler bemerken, und prüfen monatlich Ihr Kontaktformular.'],
+        ['Hilfe rund um die Domain', 'Erinnerung vor Ablauf, Beratung und Hilfe, wenn die Domain abgelaufen ist.'],
+        ['Kleine Änderungen', 'Texte, Zeiten, Fotos und Links.'],
+        ['Urlaubsbanner', 'Zeitgesteuert und blendet sich selbst wieder aus.'],
+        ['Quartals- oder Halbjahresbericht', 'Verfügbarkeit, Besucher und Kontaktanfragen auf einer Seite.'],
+        ['Google-Profil', 'Öffnungszeiten und Urlaub werden mitgepflegt, je nach Angebot.'],
+        ['Vertretung geregelt', 'Dokumentiert, mit benannter Vertretung bei Ausfall.']
+    ];
+
+    var ANGEBOTE = {
+        w: { eyebrow: 'Ihr Angebot', title: 'Wartung', accent: 'und Support',
+             lead: 'Damit Sie sich um Ihre Website nicht kümmern müssen.',
+             items: KURZ, note: 'Umfang und Zeiten im Einzelnen stehen in Ihrem Angebot.', faq: FRAGEN_WARTUNG },
+        b: wartung('Basis', 'Das Wichtigste für Ihre Praxis-Website, zuverlässig erledigt.', [
+            ['Monitoring', 'Prüfung alle 15 Minuten, Meldung per E-Mail.'],
+            ['Reaktionszeit', '2 Werktage.'],
+            ['1 kleine Änderung pro Monat', 'Bis 15 Minuten, umgesetzt in 3 Werktagen. Urlaubsbanner zählen als Änderung.'],
+            ['Domain-Service', 'Erinnerung 90, 30 und 7 Tage vor Ablauf.']
+        ]),
+        s: wartung('Standard', 'Ihre Praxis-Website, rundum sorglos.', [
+            ['Monitoring', 'Prüfung alle 5 Minuten, Meldung per WhatsApp.'],
+            ['Reaktionszeit', '4 Werktagsstunden.'],
+            ['2 kleine Änderungen pro Monat', 'Je bis 30 Minuten, umgesetzt in 2 Werktagen.'],
+            ['Urlaubsbanner', 'Zusätzlich, bis zu 6 pro Jahr. Sie erscheinen und verschwinden von selbst.'],
+            ['Domain-Service', 'Erinnerung vor Ablauf und Beratung.'],
+            ['Bericht', 'Halbjährlich eine Seite zu Verfügbarkeit, Besuchern und Anfragen.']
+        ]),
+        p: wartung('Premium', 'Für Ihre Praxis, wenn es schnell gehen muss.', [
+            ['Monitoring', 'Prüfung alle 5 Minuten, Meldung per WhatsApp und Anruf.'],
+            ['Reaktionszeit', '2 Stunden, mit Notfallkanal.'],
+            ['4 kleine Änderungen pro Monat', 'Je bis 30 Minuten, umgesetzt in 24 Stunden.'],
+            ['Urlaubsbanner', 'Unbegrenzt, online in 4 Stunden.'],
+            ['Domain-Service', 'Erinnerung, Beratung und Verwaltung im Auftrag.'],
+            ['Google-Profil und Bericht', 'Zeiten bei Google gepflegt, Bericht je Quartal.']
+        ]),
+        d: { eyebrow: 'Ihr Angebot', title: 'Wartung', accent: 'mit Datenbank',
+             lead: 'Ihre Website samt der Technik hinter Ihrem Kontaktformular.',
+             items: [
+                 ['Datenbank-Pflege', 'Sicherung und Pflege der gespeicherten Formularanfragen.'],
+                 ['Formular-Überwachung', 'Wir behalten im Blick, ob Anfragen gespeichert und zugestellt werden.'],
+                 ['Backend-Störungen', 'Wir suchen und beheben technische Fehler bei Schnittstellen und Server-Funktionen.'],
+                 ['Datenschutz', 'Löschfristen und Zugriffe nach den vereinbarten Regeln, mit Auftragsverarbeitungsvertrag.']
+             ],
+             note: 'Den genauen Umfang und die Reaktionszeiten finden Sie in Ihrem Angebot.', faq: [] },
+        e: { eyebrow: 'Ihr Angebot', title: 'SEO', accent: 'Betreuung',
+             lead: 'Laufende Arbeit daran, dass Ihre Praxis bei Google gefunden wird.',
+             items: [
+                 ['Bestandsaufnahme', 'Wie wird Ihre Praxis heute gefunden, und wo gibt es Lücken?'],
+                 ['Google-Profil', 'Vollständige und aktuelle Angaben.'],
+                 ['Inhalte und Technik', 'Seiten, Überschriften und Ladezeit verbessern.'],
+                 ['Bericht', 'Was wurde getan und wie haben sich die Besuche entwickelt?']
+             ],
+             note: 'Den genauen Umfang finden Sie in Ihrem Angebot. Ein bestimmtes Ranking versprechen wir nicht.', faq: [] },
+        // Individuell: keine Aufzählung, der Umfang steht nur im Angebot.
+        i: { eyebrow: 'Ihr Angebot', title: 'Ihre persönliche', accent: 'Betreuung',
+             lead: 'Schließen Sie hier die Leistung ab, die wir in Ihrem Angebot vereinbart haben.',
+             items: [], note: '', faq: [] }
+    };
+
+    // Der Teil nach "#" ist der Kundencode: Angebotsart und Zahlungslinks, als Base64 verpackt.
+    // "jahresId,monatsId" ergibt eine Auswahl mit jährlich als Standard.
+    function readOffer() {
+        var raw = window.location.hash.slice(1);
+        var type = 'i';
+        var list = raw;
+        try {
+            var match = window.atob(raw.replace(/-/g, '+').replace(/_/g, '/')).match(/^([wbspdei]):(.+)$/);
+            if (match) { type = match[1]; list = match[2]; }
+        } catch (e) { /* kein Code, sondern eine einfache ID */ }
+        var ids = list.split(',');
+        var valid = ids.length <= 2 && ids.every(function (id) { return ID_PATTERN.test(id); });
+        return valid ? { type: type, ids: ids } : null;
+    }
+
+    function byId(id) { return document.getElementById(id); }
+
+    function element(tag, text) {
+        var el = document.createElement(tag);
+        if (text) el.textContent = text;
+        return el;
+    }
+
+    var startTexts = null;
+
+    function renderOffer(offer) {
+        var title = byId('offer-title');
+        if (!title) return;
+        if (!startTexts) {
+            startTexts = [byId('offer-eyebrow').textContent, title.innerHTML, byId('offer-lead').textContent];
         }
-        document.getElementById('hint-ok').hidden = !valid;
-        document.getElementById('hint-missing').hidden = valid;
-        document.getElementById('test-banner').hidden = !(valid && id.indexOf('test_') === 0);
+        var data = offer && ANGEBOTE[offer.type];
+        if (data) {
+            byId('offer-eyebrow').textContent = data.eyebrow;
+            title.textContent = data.title + ' ';
+            var accent = element('span', data.accent);
+            accent.className = 'accent';
+            title.appendChild(accent);
+            byId('offer-lead').textContent = data.lead;
+        } else {
+            byId('offer-eyebrow').textContent = startTexts[0];
+            title.innerHTML = startTexts[1];
+            byId('offer-lead').textContent = startTexts[2];
+        }
+
+        var list = byId('included-list');
+        list.textContent = '';
+        var items = data ? data.items : KURZ;
+        items.forEach(function (item) {
+            var li = element('li');
+            var mark = element('b', '✓');
+            mark.setAttribute('aria-hidden', 'true');
+            var text = element('div');
+            text.appendChild(element('strong', item[0]));
+            text.appendChild(element('span', item[1]));
+            li.appendChild(mark);
+            li.appendChild(text);
+            list.appendChild(li);
+        });
+        byId('included').hidden = !list.children.length;
+        byId('included-note').textContent = data ? data.note : '';
+        byId('included-title').textContent = data ? 'Das ist enthalten' : 'Wartung und Support';
+
+        var faq = byId('faq-list');
+        faq.textContent = '';
+        (data ? data.faq : []).forEach(function (entry) {
+            var details = element('details');
+            details.appendChild(element('summary', entry[0]));
+            var answer = element('div');
+            answer.appendChild(element('p', entry[1]));
+            details.appendChild(answer);
+            faq.appendChild(details);
+        });
+        byId('questions').hidden = !faq.children.length;
     }
 
-    // Test-Portal nur bei Test-Links, damit Live-Kunden nie dort landen.
-    function showPortal() {
-        var url = window.location.hash.indexOf('#test_') === 0 ? TEST_PORTAL_URL : LIVE_PORTAL_URL;
+    function selectedId(offer) {
+        var monthly = byId('interval').querySelector('input[value="1"]').checked;
+        return offer.ids[offer.ids.length === 2 && monthly ? 1 : 0];
+    }
+
+    function update() {
+        var offer = readOffer();
+        var test = !!offer && offer.ids[0].indexOf('test_') === 0;
+
+        var portalUrl = test ? TEST_PORTAL_URL : LIVE_PORTAL_URL;
         Array.prototype.forEach.call(document.querySelectorAll('[data-portal]'), function (el) {
-            el.hidden = !url;
-            if (url) el.querySelector('a').setAttribute('href', url);
+            el.hidden = !portalUrl;
+            if (portalUrl) el.querySelector('a').setAttribute('href', portalUrl);
+        });
+
+        if (!byId('checkout')) return;
+        renderOffer(offer);
+        byId('interval').hidden = !(offer && offer.ids.length === 2);
+        byId('hint-ok').hidden = !offer;
+        byId('hint-missing').hidden = true;
+        byId('test-banner').hidden = !test;
+    }
+
+    var button = byId('checkout');
+    if (button) {
+        button.addEventListener('click', function () {
+            var offer = readOffer();
+            if (offer) window.location.assign('https://buy.stripe.com/' + selectedId(offer));
+            else byId('hint-missing').hidden = false;
         });
     }
-    window.addEventListener('hashchange', showPortal);
-    showPortal();
-
-    // Beim Wechsel zwischen den Unterseiten den persönlichen Link (Hash) behalten.
-    function keepOffer() {
-        var hash = window.location.hash;
-        var ok = hash.slice(1).split(',').every(function (part) { return ID_PATTERN.test(part); });
-        Array.prototype.forEach.call(document.querySelectorAll('a[data-keep]'), function (a) {
-            a.setAttribute('href', a.getAttribute('href').split('#')[0] + (ok ? hash : ''));
-        });
-    }
-    window.addEventListener('hashchange', keepOffer);
-    keepOffer();
-
-    // Springen ohne Anker in der Adresse, denn der Hash ist der Angebots-Link.
-    Array.prototype.forEach.call(document.querySelectorAll('[data-scroll]'), function (el) {
-        el.addEventListener('click', function () {
-            document.getElementById(el.getAttribute('data-scroll')).scrollIntoView();
-        });
-    });
 
     var year = document.querySelector('[data-year]');
     if (year) year.textContent = new Date().getFullYear();
 
-    var interval = document.getElementById('interval');
-    if (interval) interval.addEventListener('change', update);
-    window.addEventListener('hashchange', update);
+    window.addEventListener('hashchange', function () {
+        var yearly = document.querySelector('#interval input[value="0"]');
+        if (yearly) yearly.checked = true;
+        update();
+    });
     update();
 })();

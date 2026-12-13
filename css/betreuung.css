@@ -1,11 +1,8 @@
 /* Ergänzungen zum vivenna-Design (site.css) nur für betreuung.vivenna-it.de */
-.header-link { font-weight: 600; font-size: 0.98rem; color: var(--ink-soft); text-decoration: none; }
 .checkout { max-width: 560px; margin: 0 auto; text-align: center; }
-.checkout .btn[aria-disabled="true"] { opacity: 0.45; cursor: not-allowed; transform: none; }
 .checkout__hint { margin: 1rem 0 0; font-size: 0.95rem; color: var(--muted); }
 .test-banner { background: #fff4d6; border-bottom: 1px solid #f0d68a; text-align: center; font-size: 0.9rem; font-weight: 600; padding: 0.5rem 1rem; }
 [hidden] { display: none !important; }
-.badge-soft { display: inline-block; font-size: 0.75rem; font-weight: 700; color: var(--muted); border: 1px solid var(--line); border-radius: 999px; padding: 0.15rem 0.6rem; margin-bottom: 0.8rem; }
 .page { display: flex; flex-direction: column; min-height: 100vh; min-height: 100dvh; }
 .page > main { flex: 1 0 auto; }
 .interval { border: 0; padding: 0; margin: 0 0 1.25rem; display: flex; justify-content: center; gap: 0.5rem; }
@@ -15,19 +12,9 @@
 .interval span { display: block; padding: 0.55rem 1.3rem; border: 2px solid var(--line); border-radius: 999px; font-weight: 700; color: var(--ink-soft); background: #fff; }
 .interval input:checked + span { border-color: var(--blue); color: var(--blue); background: var(--blue-050); }
 .interval input:focus-visible + span { outline: 3px solid var(--blue); outline-offset: 2px; }
-.subnav { border-bottom: 1px solid var(--line); background: #fff; }
-.subnav .container { display: flex; flex-wrap: wrap; gap: 0.25rem; padding-top: 0.4rem; padding-bottom: 0.4rem; }
-.subnav a { flex: none; padding: 0.45rem 0.8rem; border-radius: 8px; font-weight: 600; font-size: 0.95rem; color: var(--ink-soft); text-decoration: none; }
-.subnav a[aria-current="page"] { background: var(--blue-050); color: var(--blue-dark); }
 .checkout--wide { max-width: 760px; }
-.hero__chips--center { justify-content: center; margin-top: 1.75rem; }
-.package { display: flex; flex-direction: column; }
-.package h3 { font-size: 1.5rem; margin-bottom: 0.2rem; }
-.package__sub { color: var(--muted); margin-bottom: 1.25rem; }
-.package--highlight { border: 2px solid var(--blue); box-shadow: 0 0 0 4px var(--blue-100), var(--shadow-md); }
-.package .is-off svg, .package .is-off strong { color: var(--muted); }
 .footnote { text-align: center; font-size: 0.9rem; color: var(--muted); margin: 1.5rem 0 0; }
-.card .badge-soft { margin: 0.75rem 0 0; }
-.badge-soft--wip { color: #7a5b00; background: #fff4d6; border-color: #f0d68a; font-size: 0.85rem; }
-#pakete, #abschliessen { scroll-margin-top: var(--header-h); }
-@media (max-width: 440px) { .subnav .container { padding-left: 0.75rem; padding-right: 0.75rem; gap: 0; } .subnav a { padding: 0.45rem 0.6rem; font-size: 0.9rem; } }
+.checkout__hint--warn { color: #9a3412; font-weight: 600; }
+.included b { flex: none; color: var(--blue); }
+.container--wide-list { max-width: 900px; }
+@media (min-width: 720px) { .included { grid-template-columns: 1fr 1fr; column-gap: 2rem; row-gap: 1.1rem; } }
