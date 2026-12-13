@@ -2,7 +2,8 @@
     'use strict';
 
     // Link zum Stripe-Kundenportal. Testmodus und Live haben unterschiedliche Adressen.
-    var PORTAL_URL = 'https://billing.stripe.com/p/login/test_3cI8wPaYWfm926Z7PLgA800';
+    var TEST_PORTAL_URL = 'https://billing.stripe.com/p/login/test_3cI8wPaYWfm926Z7PLgA800';
+    var LIVE_PORTAL_URL = ''; // erst eintragen, wenn das Portal im Live-Konto aktiv ist
 
     // Nur Stripe-Zahlungslink-IDs zulassen, niemals den Hash ungeprüft weiterleiten.
     var ID_PATTERN = /^(test_)?[A-Za-z0-9]{6,80}$/;
@@ -30,12 +31,16 @@
         document.getElementById('test-banner').hidden = !(valid && id.indexOf('test_') === 0);
     }
 
-    var portal = document.querySelectorAll('[data-portal]');
-    Array.prototype.forEach.call(portal, function (el) {
-        if (!PORTAL_URL) return;
-        el.querySelector('a').setAttribute('href', PORTAL_URL);
-        el.hidden = false;
-    });
+    // Test-Portal nur bei Test-Links, damit Live-Kunden nie dort landen.
+    function showPortal() {
+        var url = window.location.hash.indexOf('#test_') === 0 ? TEST_PORTAL_URL : LIVE_PORTAL_URL;
+        Array.prototype.forEach.call(document.querySelectorAll('[data-portal]'), function (el) {
+            el.hidden = !url;
+            if (url) el.querySelector('a').setAttribute('href', url);
+        });
+    }
+    window.addEventListener('hashchange', showPortal);
+    showPortal();
 
     var year = document.querySelector('[data-year]');
     if (year) year.textContent = new Date().getFullYear();
