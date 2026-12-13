@@ -10,8 +10,13 @@
     function update() {
         var button = document.getElementById('checkout');
         if (!button) return;
-        var id = window.location.hash.slice(1);
-        var valid = ID_PATTERN.test(id);
+        // "#id" = ein Angebot, "#jahresId,monatsId" = Auswahl mit jährlich als Standard.
+        var ids = window.location.hash.slice(1).split(',');
+        var valid = ids.length <= 2 && ids.every(function (part) { return ID_PATTERN.test(part); });
+        var choice = document.getElementById('interval');
+        choice.hidden = !(valid && ids.length === 2);
+        var selected = choice.querySelector('input:checked');
+        var id = valid && ids.length === 2 ? ids[Number(selected.value)] : ids[0];
 
         if (valid) {
             button.setAttribute('href', 'https://buy.stripe.com/' + id);
@@ -35,6 +40,8 @@
     var year = document.querySelector('[data-year]');
     if (year) year.textContent = new Date().getFullYear();
 
+    var interval = document.getElementById('interval');
+    if (interval) interval.addEventListener('change', update);
     window.addEventListener('hashchange', update);
     update();
 })();
