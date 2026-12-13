@@ -122,7 +122,13 @@
             .then(function (offer) {
                 var valid = offer && ANGEBOTE.hasOwnProperty(offer.t) && offer.l.length >= 1 && offer.l.length <= 2 &&
                     offer.l.every(function (id) { return ID_PATTERN.test(id); });
-                return valid ? { type: offer.t, ids: offer.l } : null;
+                if (!valid) return null;
+                // Preise in Cent und Abrechnung je Link, nur zur Anzeige. Abgerechnet wird, was bei Stripe steht.
+                var priced = Array.isArray(offer.p) && Array.isArray(offer.i) &&
+                    offer.p.length === offer.l.length && offer.i.length === offer.l.length &&
+                    offer.p.every(function (cent) { return Number.isInteger(cent) && cent > 0; }) &&
+                    offer.i.every(function (name) { return name === 'year' || name === 'month'; });
+                return { type: offer.t, ids: offer.l, prices: priced ? offer.p : null, intervals: priced ? offer.i : null };
             })
             .catch(function () { return null; });
     }
@@ -188,6 +194,28 @@
         byId('questions').hidden = !faq.children.length;
     }
 
+    function euro(cent) {
+        return (cent / 100).toLocaleString('de-DE', { style: 'currency', currency: 'EUR' });
+    }
+
+    function preisText(offer, index) {
+        return euro(offer.prices[index]) + (offer.intervals[index] === 'year' ? ' pro Jahr' : ' pro Monat');
+    }
+
+    function showPrices(offer) {
+        var prices = offer && offer.prices;
+        Array.prototype.forEach.call(document.querySelectorAll('[data-preis]'), function (el) {
+            var index = Number(el.getAttribute('data-preis'));
+            el.textContent = prices && index < prices.length ? preisText(offer, index) : '';
+        });
+        var single = !!prices && offer.ids.length === 1;
+        byId('price').textContent = single ? preisText(offer, 0) : '';
+        byId('price').hidden = !single;
+        byId('price-note').hidden = !prices;
+        byId('hint-ok').textContent = prices ? 'Weiter zur sicheren Bezahlung bei Stripe.'
+            : 'Weiter zur sicheren Bezahlung bei Stripe. Preis und Laufzeit sehen Sie dort vor dem Abschluss.';
+    }
+
     function selectedId(offer) {
         var monthly = byId('interval').querySelector('input[value="1"]').checked;
         return offer.ids[offer.ids.length === 2 && monthly ? 1 : 0];
@@ -206,6 +234,7 @@
 
         if (!byId('checkout')) return;
         renderOffer(offer);
+        showPrices(offer);
         byId('interval').hidden = !(offer && offer.ids.length === 2);
         byId('hint-ok').hidden = !offer;
         byId('hint-missing').hidden = true;

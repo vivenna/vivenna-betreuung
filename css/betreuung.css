@@ -9,7 +9,7 @@
 .interval legend { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
 .interval label { cursor: pointer; }
 .interval input { position: absolute; opacity: 0; }
-.interval span { display: block; padding: 0.55rem 1.3rem; border: 2px solid var(--line); border-radius: 999px; font-weight: 700; color: var(--ink-soft); background: #fff; }
+.interval span { display: block; min-width: 9.5rem; padding: 0.6rem 1.3rem; border: 2px solid var(--line); border-radius: var(--radius); font-weight: 700; color: var(--ink-soft); background: #fff; }
 .interval input:checked + span { border-color: var(--blue); color: var(--blue); background: var(--blue-050); }
 .interval input:focus-visible + span { outline: 3px solid var(--blue); outline-offset: 2px; }
 .checkout--wide { max-width: 760px; }
@@ -18,3 +18,10 @@
 .included b { flex: none; color: var(--blue); }
 .container--wide-list { max-width: 900px; }
 @media (min-width: 720px) { .included { grid-template-columns: 1fr 1fr; column-gap: 2rem; row-gap: 1.1rem; } }
+.interval strong { display: block; font-size: 1.15rem; color: var(--ink); }
+.interval strong:empty { display: none; }
+.price { font-size: 1.7rem; font-weight: 800; margin: 0 0 0.75rem; }
+.price-note { font-size: 0.9rem; color: var(--muted); margin: -0.5rem 0 1.25rem; }
+.interval { flex-wrap: wrap; }
+.interval strong { white-space: nowrap; }
+@media (max-width: 440px) { .interval span { min-width: 0; padding: 0.6rem 0.65rem; } .interval strong { font-size: 1rem; } }
