@@ -149,7 +149,7 @@
             var interval = offer.intervals[offer.ids.length === 2 && monthly ? 1 : 0];
             term = interval === 'year'
                 ? 'Laufzeit 1 Jahr, verlängert sich um je ein Jahr. Kündigung bis 30 Tage vor Ablauf. '
-                : 'Mindestlaufzeit 12 Monate, danach monatlich. Kündigungsfrist 30 Tage. ';
+                : 'Mindestlaufzeit 6 Monate, danach monatlich. Kündigungsfrist 30 Tage. ';
         }
         byId('hint-ok').textContent = term + 'Weiter zur sicheren Bezahlung bei Stripe.';
     }
