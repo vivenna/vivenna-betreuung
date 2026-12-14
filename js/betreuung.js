@@ -182,9 +182,9 @@
         byId('main').hidden = true;
         loadOffer().then(function (offer) {
             if (mine !== request) return;
-            // Ohne gültigen Code gibt es hier nichts zu sehen.
+            // Ohne gültigen Code: Die Startseite führt zur Hauptseite, die Unterseiten zum Hinweis.
             if (offer) show(offer);
-            else window.location.replace(HAUPTSEITE);
+            else window.location.replace(window.location.pathname === '/' ? HAUPTSEITE : '/404.html');
         }, function () {
             if (mine === request) showError();
         });
