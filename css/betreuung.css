@@ -24,3 +24,8 @@
 .interval { flex-wrap: wrap; }
 .interval strong { white-space: nowrap; }
 @media (max-width: 440px) { .interval span { min-width: 0; padding: 0.6rem 0.65rem; } .interval strong { font-size: 1rem; } }
+
+/* Fußzeile wie auf vivenna-it.de/404, nur in Markenfarbe mit weißer Schrift. */
+.minimal-footer { background: var(--blue); border-top-color: var(--blue); color: #fff; }
+.minimal-footer a { color: #fff; }
+@media (hover: hover) { .minimal-footer a:hover { color: #fff; } }
