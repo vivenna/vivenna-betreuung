@@ -65,7 +65,7 @@
                     offer.p.length === offer.l.length && offer.i.length === offer.l.length &&
                     offer.p.every(function (cent) { return Number.isInteger(cent) && cent > 0; }) &&
                     offer.i.every(function (name) { return name === 'year' || name === 'month'; });
-                return { content: content, ids: offer.l, prices: priced ? offer.p : null, intervals: priced ? offer.i : null };
+                return { content: content, email: isText(offer.m) ? offer.m : '', ids: offer.l, prices: priced ? offer.p : null, intervals: priced ? offer.i : null };
             });
     }
 
@@ -193,7 +193,9 @@
     var button = byId('checkout');
     if (button) {
         button.addEventListener('click', function () {
-            if (current) window.location.assign('https://buy.stripe.com/' + selectedId(current));
+            if (!current) return;
+            var query = current.email ? '?prefilled_email=' + encodeURIComponent(current.email) : '';
+            window.location.assign('https://buy.stripe.com/' + selectedId(current) + query);
         });
     } else {
         // Impressum, AGB, Danke usw. leiten nie weiter.
