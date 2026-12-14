@@ -132,8 +132,20 @@
         var single = !!prices && offer.ids.length === 1;
         byId('price').textContent = single ? preisText(offer, 0) : '';
         byId('price').hidden = !single;
-        byId('hint-ok').textContent = prices ? 'Weiter zur sicheren Bezahlung bei Stripe.'
-            : 'Weiter zur sicheren Bezahlung bei Stripe. Preis und Laufzeit sehen Sie dort vor dem Abschluss.';
+        showTerm(offer);
+    }
+
+    // Laufzeit und Kündigungsfrist stehen sichtbar beim Preis, passend zur gewählten Zahlweise.
+    function showTerm(offer) {
+        var term = '';
+        if (offer && offer.intervals) {
+            var monthly = byId('interval').querySelector('input[value="1"]').checked;
+            var interval = offer.intervals[offer.ids.length === 2 && monthly ? 1 : 0];
+            term = interval === 'year'
+                ? 'Laufzeit 1 Jahr, verlängert sich um je ein Jahr. Kündigung bis 30 Tage vor Ablauf. '
+                : 'Mindestlaufzeit 12 Monate, danach monatlich. Kündigungsfrist 30 Tage. ';
+        }
+        byId('hint-ok').textContent = term + 'Weiter zur sicheren Bezahlung bei Stripe.';
     }
 
     function selectedId(offer) {
@@ -191,6 +203,9 @@
     }
 
     var button = byId('checkout');
+    if (byId('interval')) {
+        byId('interval').addEventListener('change', function () { if (current) showTerm(current); });
+    }
     if (button) {
         button.addEventListener('click', function () {
             if (!current) return;
