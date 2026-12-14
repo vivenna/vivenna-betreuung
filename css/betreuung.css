@@ -21,7 +21,6 @@
 .interval strong { display: block; font-size: 1.15rem; color: var(--ink); }
 .interval strong:empty { display: none; }
 .price { font-size: 1.7rem; font-weight: 800; margin: 0 0 0.75rem; }
-.price-note { font-size: 0.9rem; color: var(--muted); margin: -0.5rem 0 1.25rem; }
 .interval { flex-wrap: wrap; }
 .interval strong { white-space: nowrap; }
 @media (max-width: 440px) { .interval span { min-width: 0; padding: 0.6rem 0.65rem; } .interval strong { font-size: 1rem; } }

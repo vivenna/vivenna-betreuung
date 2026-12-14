@@ -132,7 +132,6 @@
         var single = !!prices && offer.ids.length === 1;
         byId('price').textContent = single ? preisText(offer, 0) : '';
         byId('price').hidden = !single;
-        byId('price-note').hidden = !prices;
         byId('hint-ok').textContent = prices ? 'Weiter zur sicheren Bezahlung bei Stripe.'
             : 'Weiter zur sicheren Bezahlung bei Stripe. Preis und Laufzeit sehen Sie dort vor dem Abschluss.';
     }
@@ -168,7 +167,7 @@
 
     function showError() {
         current = null;
-        ['interval', 'price', 'price-note', 'hint-ok', 'checkout', 'included', 'questions'].forEach(function (id) {
+        ['interval', 'price', 'hint-ok', 'checkout', 'included', 'questions'].forEach(function (id) {
             byId(id).hidden = true;
         });
         byId('hint-missing').hidden = false;
