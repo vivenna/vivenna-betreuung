@@ -12,6 +12,12 @@
     // So sieht niemand, welche anderen Verträge es gibt.
     var HAUPTSEITE = 'https://vivenna-it.de/';
 
+    // Alte Adressen mit .html werden in der Adresszeile ohne Endung angezeigt.
+    if (/\.html$/.test(window.location.pathname)) {
+        var kurz = window.location.pathname.replace(/(index)?\.html$/, '');
+        window.history.replaceState(null, '', kurz + window.location.search + window.location.hash);
+    }
+
     // Der Teil nach "#" ist der Kundencode. Die Zahlungslinks dazu liegen nur verschlüsselt
     // unter /a/. Ohne den Code lassen sie sich weder finden noch lesen. Weitergeleitet wird
     // ausschließlich zu Angeboten, die vivenna selbst veröffentlicht hat.
@@ -196,7 +202,7 @@
             if (mine !== request) return;
             // Ohne gültigen Code: Die Startseite führt zur Hauptseite, die Unterseiten zum Hinweis.
             if (offer) show(offer);
-            else window.location.replace(window.location.pathname === '/' ? HAUPTSEITE : '/404.html');
+            else window.location.replace(window.location.pathname === '/' ? HAUPTSEITE : '/404');
         }, function () {
             if (mine === request) showError();
         });
