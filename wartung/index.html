@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex, nofollow">
+    <meta name="referrer" content="strict-origin-when-cross-origin">
+    <title>Betreuung im Abo | vivenna</title>
+    <link rel="icon" type="image/png" href="/favicon/favicon-96x96.png" sizes="96x96">
+    <link rel="apple-touch-icon" href="/favicon/apple-touch-icon.png">
+    <link rel="stylesheet" href="/css/site.css">
+    <link rel="stylesheet" href="/css/betreuung.css?v=8">
+</head>
+<body class="page">
+    <div class="test-banner" id="test-banner" hidden>Testmodus: Hier wird kein echtes Geld abgebucht.</div>
+    <header class="site-header">
+        <div class="container site-header__inner">
+            <span class="brand">
+                <img src="/assets/logo.webp" width="1080" height="1080" alt="vivenna Logo">
+                <span>vivenna</span>
+            </span>
+        </div>
+    </header>
+    <noscript><p class="checkout__hint">Bitte aktivieren Sie JavaScript oder besuchen Sie <a href="https://vivenna-it.de/">vivenna-it.de</a>.</p></noscript>
+    <main id="main" hidden>
+        <section class="hero">
+            <div class="container checkout checkout--wide">
+                <span class="eyebrow" id="offer-eyebrow">Ihr Angebot</span>
+                <h1 id="offer-title"></h1>
+                <p class="hero__lead hero__lead--center" id="offer-lead"></p>
+                <fieldset class="interval" id="interval" hidden>
+                    <legend>Abrechnung</legend>
+                    <label><input type="radio" name="interval" value="0" checked><span>Jährlich<strong data-preis="0"></strong></span></label>
+                    <label><input type="radio" name="interval" value="1"><span>Monatlich<strong data-preis="1"></strong></span></label>
+                </fieldset>
+                <p class="price" id="price" hidden></p>
+                <p class="price-note" id="price-note" hidden>Gemäß § 19 UStG wird keine Umsatzsteuer berechnet.</p>
+                <button type="button" id="checkout" class="btn btn--primary btn--lg">Abo jetzt abschließen</button>
+                <p class="checkout__hint" id="hint-ok" hidden>Weiter zur sicheren Bezahlung bei Stripe. Preis und Laufzeit sehen Sie dort vor dem Abschluss.</p>
+                <p class="checkout__hint checkout__hint--warn" id="hint-missing" role="alert" hidden>Die Seite konnte nicht geladen werden. Bitte laden Sie sie neu.</p>
+                <p class="checkout__hint" data-portal hidden>Schon Kunde? <a href="#">Abo verwalten oder kündigen</a></p>
+            </div>
+        </section>
+        <section class="section section--soft" id="included" hidden>
+            <div class="container container--wide-list">
+                <div class="section-head section-head--center"><h2>Das ist enthalten</h2></div>
+                <div class="card"><ul class="checklist included" id="included-list"></ul></div>
+                <p class="footnote" id="included-note"></p>
+            </div>
+        </section>
+        <section class="section" id="questions" hidden>
+            <div class="container">
+                <div class="section-head section-head--center"><h2>Gut zu wissen</h2></div>
+                <div class="faq" id="faq-list"></div>
+            </div>
+        </section>
+    </main>
+    <footer class="site-footer">
+        <div class="container">
+            <div class="footer-legalline">
+                <span>© <span data-year>2026</span> vivenna UG (haftungsbeschränkt) · Berlin</span>
+                <span><a href="/impressum.html">Impressum</a> · <a href="/datenschutz.html">Datenschutz</a> · <a href="/agb.html">AGB</a> · <a href="mailto:kontakt@vivenna-it.de">kontakt@vivenna-it.de</a></span>
+            </div>
+        </div>
+    </footer>
+    <script src="/js/betreuung.js?v=11" defer></script>
+</body>
+</html>
